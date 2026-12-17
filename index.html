@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SkillQuest by Srija</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:Arial;background:#f4f6fb;padding:15px;margin:0}
+.box{background:white;max-width:500px;margin:auto;padding:20px;border-radius:20px;box-shadow:0 4px 15px #ccc}
+h1{text-align:center;color:#7c3aed;font-size:26px}
+textarea{width:100%;height:70px;padding:10px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+select{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;margin:10px 0}
+button{padding:12px 20px;border:none;border-radius:10px;cursor:pointer;color:white;font-weight:bold;width:100%;font-size:16px;margin-top:5px}
+.green{background:#22c55e}.blue{background:#7c3aed}.gray{background:#64748b}.purple{background:#7c3aed}
+#circle{width:110px;height:110px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;margin:15px auto}
+.opt{display:block;background:#eef2ff;padding:12px;margin:8px 0;border-radius:10px;cursor:pointer}
+#cert{display:none;border:3px solid #7c3aed;border-radius:15px;padding:20px;text-align:center;background:#fffbe6;margin-top:15px}
+#cert h2{color:#7c3aed;margin:5px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🎯 SkillQuest by Srija</h1>
+<p style="text-align:center;color:#64748b">Complete Your Quest. Get Verified. Get Certified.</p>
+
+<h3>Step 1: Resume Match Check</h3>
+<p>Your Resume Skills</p>
+<textarea id="resume" placeholder="Example: Python, HTML"></textarea>
+<p>Job Description Skills</p>
+<textarea id="jd" placeholder="Example: Python, SQL, HTML, CSS, Git"></textarea>
+<button class="green" onclick="checkMatch()">Check Match %</button>
+<div id="circle">0%</div>
+<p id="result" style="text-align:center;font-weight:bold"></p>
+
+<hr>
+<h3>Step 2: Skill Quest + Certificate</h3>
+<p>Your Full Name (For Certificate):</p>
+<input type="text" id="userName" placeholder="Example: Srija">
+<p>Select Language:</p>
+<select id="lang">
+<option value="Python">Python</option>
+<option value="HTML">HTML</option>
+<option value="C">C Language</option>
+<option value="JavaScript">JavaScript</option>
+</select>
+<p id="timer" style="font-weight:bold;color:red"></p>
+<div id="quiz"></div>
+<button class="blue" id="startBtn" onclick="startTest()">Start Quest</button>
+<button class="green" id="submitBtn" onclick="submitTest()" style="display:none">Submit Quest</button>
+<button class="gray" id="retakeBtn" onclick="startTest()" style="display:none">Retake Quest</button>
+<h3 id="score" style="text-align:center"></h3>
+
+<div id="cert">
+<p>🏆🎯</p>
+<h2>CERTIFICATE OF ACHIEVEMENT</h2>
+<p>This is to certify that</p>
+<h2 id="certName">Srija</h2>
+<p>has successfully completed the quest</p>
+<h3 id="certLang">Python Skill Quest</h3>
+<p id="certScore">Score: 5/5</p>
+<p id="certDate"></p>
+<p style="font-weight:bold;color:#7c3aed">SkillQuest by Srija</p>
+<button class="purple" onclick="downloadCert()">Download Certificate</button>
+</div>
+</div>
+
+<script>
+function clean(text){ return text.toLowerCase().split(/[^a-z0-9+#]+/).map(x=>x.trim()).filter(x=>x); }
+function checkMatch(){
+  let r = clean(document.getElementById("resume").value);
+  let j = clean(document.getElementById("jd").value);
+  let matched = j.filter(x=>r.includes(x));
+  let missing = j.filter(x=>!r.includes(x));
+  let p = j.length ? Math.round(matched.length/j.length*100) : 0;
+  document.getElementById("circle").innerText = p + "%";
+  document.getElementById("circle").style.background = p>=70 ? "#bbf7d0" : p>=40 ? "#fef08a" : "#fecaca";
+  document.getElementById("result").innerText = "Resume Match: " + p + "% | Matched: " + matched.join(", ") + " | Missing: " + missing.join(", ");
+}
+let allQuestions = {
+Python: [
+{q:"What is the output of [x*x for x in range(4)]?", options:["[0,1,4,9]","[1,4,9,16]","[0,1,2,3]"], ans:"[0,1,4,9]"},
+{q:"What is the output of print(type({}))?", options:["<class 'dict'>","<class 'set'>","<class 'list'>"], ans:"<class 'dict'>"},
+{q:"Which of the following is immutable?", options:["Tuple","List","Dictionary"], ans:"Tuple"},
+{q:"What does the 'lambda' keyword create?", options:["Anonymous function","Loop","Class"], ans:"Anonymous function"},
+{q:"What is the output of print(10 // 3)?", options:["3","3.33","4"], ans:"3"},
+{q:"How to handle an exception in Python?", options:["try-except","if-else","try-catch"], ans:"try-except"},
+{q:"What is the output of print(bool([]))?", options:["False","True","Error"], ans:"False"},
+{q:"Which method adds an element at the end of a list?", options:["append()","add()","insert()"], ans:"append()"},
+{q:"What is the output of print('Python'[1])?", options:["y","P","t"], ans:"y"},
+{q:"What is used to define a class in Python?", options:["class","def","object"], ans:"class"}
+],
+HTML: [
+{q:"What does HTML stand for?", options:["Hyper Text Markup Language","High Text Machine Language","Hyperlink Text Markup Language"], ans:"Hyper Text Markup Language"},
+{q:"Which tag is used for largest heading?", options:["<h1>","<h6>","<head>"], ans:"<h1>"},
+{q:"Which tag is used to create a link?", options:["<a>","<link>","<href>"], ans:"<a>"},
+{q:"Which tag is used to insert an image?", options:["<img>","<image>","<pic>"], ans:"<img>"},
+{q:"Which attribute is used for image path?", options:["src","href","alt"], ans:"src"},
+{q:"Which tag creates a line break?", options:["<br>","<lb>","<break>"], ans:"<br>"},
+{q:"Which tag is used for unordered list?", options:["<ul>","<ol>","<li>"], ans:"<ul>"},
+{q:"What is the correct HTML for a paragraph?", options:["<p>","<para>","<pg>"], ans:"<p>"},
+{q:"Which tag defines a table row?", options:["<tr>","<td>","<th>"], ans:"<tr>"},
+{q:"Which doctype is used for HTML5?", options:["<!DOCTYPE html>","<!DOCTYPE HTML5>","<DOCTYPE>"], ans:"<!DOCTYPE html>"}
+],
+C: [
+{q:"Who developed C language?", options:["Dennis Ritchie","Bjarne Stroustrup","James Gosling"], ans:"Dennis Ritchie"},
+{q:"Which header file is used for printf()?", options:["stdio.h","conio.h","math.h"], ans:"stdio.h"},
+{q:"What is the size of int in C (typical)?", options:["4 bytes","2 bytes","8 bytes"], ans:"4 bytes"},
+{q:"Which symbol is used for single line comment in C?", options:["//","#","/*"], ans:"//"},
+{q:"Which keyword is used to define a constant?", options:["const","constant","final"], ans:"const"},
+{q:"What is the output of printf('%d', 10 % 3)?", options:["1","3","0"], ans:"1"},
+{q:"Which loop checks condition after execution?", options:["do-while","while","for"], ans:"do-while"},
+{q:"Which operator is used to get address of variable?", options:["&","*","#"], ans:"&"},
+{q:"What is the entry point of C program?", options:["main()","start()","begin()"], ans:"main()"},
+{q:"Which function is used to read input in C?", options:["scanf()","printf()","gets()"], ans:"scanf()"}
+],
+JavaScript: [
+{q:"Which symbol is used for single line comment in JS?", options:["//","#","<!--"], ans:"//"},
+{q:"How to declare a variable in JS?", options:["let","var and let both","int"], ans:"var and let both"},
+{q:"What is the output of typeof 'Hello'?", options:["string","text","char"], ans:"string"},
+{q:"Which method is used to print in console?", options:["console.log()","print()","echo()"], ans:"console.log()"},
+{q:"What is the output of 2 + '2' in JS?", options:["22","4","Error"], ans:"22"},
+{q:"Which keyword is used for function?", options:["function","def","func"], ans:"function"},
+{q:"Which event occurs when user clicks?", options:["onclick","onchange","onmouseover"], ans:"onclick"},
+{q:"What is the correct way to write an array?", options:["let a = [1,2,3]","let a = (1,2,3)","let a = {1,2,3}"], ans:"let a = [1,2,3]"},
+{q:"Which operator is used for strict equality?", options:["===","==","="], ans:"==="},
+{q:"What does DOM stand for?", options:["Document Object Model","Data Object Model","Document Order Model"], ans:"Document Object Model"}
+]
+};
+let shuffled = []; let timeLeft = 300; let timerId;
+function startTest(){
+  let lang = document.getElementById("lang").value;
+  let questions = allQuestions[lang];
+  shuffled = [...questions].sort(()=>Math.random()-0.5).slice(0,5);
+  let html = "";
+  shuffled.forEach((qq,i)=>{
+    html += "<p><b>Q"+(i+1)+". "+qq.q+"</b></p>";
+    qq.options.forEach(opt=>{ html += "<label class='opt'><input type='radio' name='q"+i+"' value='"+opt+"'> "+opt+"</label>"; });
+  });
+  document.getElementById("quiz").innerHTML = html;
+  document.getElementById("score").innerText = "";
+  document.getElementById("cert").style.display = "none";
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("retakeBtn").style.display = "none";
+  clearInterval(timerId); timeLeft = 300; updateTimer();
+  timerId = setInterval(()=>{ timeLeft--; updateTimer(); if(timeLeft<=0){ clearInterval(timerId); submitTest(); } },1000);
+}
+function updateTimer(){ let m = Math.floor(timeLeft/60); let s = timeLeft%60; document.getElementById("timer").innerText = "Time Left: " + m + ":" + (s<10?"0"+s:s); }
+function submitTest(){
+  clearInterval(timerId); let score = 0;
+  shuffled.forEach((qq,i)=>{ let sel = document.querySelector("input[name='q"+i+"']:checked"); if(sel && sel.value === qq.ans) score++; });
+  let status = score>=3 ? "QUEST COMPLETED ✅" : "QUEST FAILED ❌";
+  document.getElementById("score").innerText = "Score: " + score + "/5 - " + status;
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("retakeBtn").style.display = "inline-block";
+  if(score>=3){
+    let name = document.getElementById("userName").value || "Srija";
+    let lang = document.getElementById("lang").value;
+    document.getElementById("certName").innerText = name;
+    document.getElementById("certLang").innerText = lang + " Skill Quest";
+    document.getElementById("certScore").innerText = "Score: " + score + "/5 - QUEST COMPLETED";
+    document.getElementById("certDate").innerText = "Date: " + new Date().toLocaleDateString();
+    document.getElementById("cert").style.display = "block";
+  }
+}
+function downloadCert(){ window.print(); }
+</script>
+</body>
+</html>
